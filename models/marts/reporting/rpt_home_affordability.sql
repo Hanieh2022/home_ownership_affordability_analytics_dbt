@@ -18,6 +18,15 @@ regional_income as (
     where geography_level = 'region'
 ),
 
+updates as (
+    select max(loaded_at) as loaded_at
+    from (
+        select loaded_at from {{ ref('fct_house_prices') }}
+        union all
+        select loaded_at from {{ ref('fct_household_income') }}
+    ) as facts
+),
+
 measures as (
     select
         prices.*,
@@ -31,6 +40,7 @@ measures as (
         income.income_growth_pct as local_income_growth_pct,
         regional_income.median_income as regional_median_income,
         rates.mortgage_rate_pct,
+        updates.loaded_at,
         {{ monthly_mortgage_payment(
             'prices.home_price * (1 - ' ~ var('down_payment_share') ~ ')',
             'rates.mortgage_rate_pct',
@@ -48,6 +58,7 @@ measures as (
         on prices.year = regional_income.year
     left join {{ ref('int_mortgage_rates__yearly') }} as rates
         on prices.year = rates.year
+    cross join updates
 )
 
 select
@@ -81,5 +92,6 @@ select
     round(home_price / regional_median_income, 2) as price_to_income,
     round(mortgage_rate_pct, 2) as mortgage_rate_pct,
     round(monthly_payment, 0) as monthly_payment,
-    round(monthly_payment / (regional_median_income / 12) * 100, 1) as mortgage_burden_pct
+    round(monthly_payment / (regional_median_income / 12) * 100, 1) as mortgage_burden_pct,
+    cast(loaded_at as date) as data_updated_on
 from measures
