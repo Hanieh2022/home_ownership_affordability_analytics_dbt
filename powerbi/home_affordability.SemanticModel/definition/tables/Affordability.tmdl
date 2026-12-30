@@ -1,0 +1,376 @@
+/// One row per area, building type and year, built by dbt (rpt_home_affordability).
+table Affordability
+
+	/// Home price as a multiple of the region's yearly median household income.
+	measure 'Price to income' =
+			VAR area_level = [Area level]
+			VAR building = [Building type]
+			VAR shown_year = SELECTEDVALUE ( Affordability[year], [Latest year] )
+			RETURN
+			    IF (
+			        shown_year <= [Latest year],
+			        CALCULATE (
+			            MAX ( Affordability[price_to_income] ),
+			            Affordability[geography_level] = area_level,
+			            Affordability[building_type] = building,
+			            Affordability[year] = shown_year
+			        ) * [Home size factor]
+			    )
+		formatString: 0.0"×"
+		displayFolder: Measures
+
+	/// Monthly loan payment as a share of the region's monthly median household income.
+	measure 'Mortgage burden' =
+			VAR area_level = [Area level]
+			VAR building = [Building type]
+			VAR shown_year = SELECTEDVALUE ( Affordability[year], [Latest year] )
+			RETURN
+			    IF (
+			        shown_year <= [Latest year],
+			        CALCULATE (
+			            MAX ( Affordability[mortgage_burden_pct] ),
+			            Affordability[geography_level] = area_level,
+			            Affordability[building_type] = building,
+			            Affordability[year] = shown_year
+			        ) * [Home size factor]
+			    )
+		formatString: 0.0"%"
+		displayFolder: Measures
+
+	/// Price of a home of the chosen size.
+	measure 'Home price' =
+			VAR area_level = [Area level]
+			VAR building = [Building type]
+			VAR shown_year = SELECTEDVALUE ( Affordability[year], [Latest year] )
+			RETURN
+			    IF (
+			        shown_year <= [Latest year],
+			        CALCULATE (
+			            MAX ( Affordability[price_per_m2] ),
+			            Affordability[geography_level] = area_level,
+			            Affordability[building_type] = building,
+			            Affordability[year] = shown_year
+			        ) * [Chosen home size]
+			    )
+		formatString: "€"#,0
+		displayFolder: Measures
+
+	/// Average price per m², weighted by number of sales.
+	measure 'Price per m²' =
+			VAR area_level = [Area level]
+			VAR building = [Building type]
+			VAR shown_year = SELECTEDVALUE ( Affordability[year], [Latest year] )
+			RETURN
+			    IF (
+			        shown_year <= [Latest year],
+			        CALCULATE (
+			            MAX ( Affordability[price_per_m2] ),
+			            Affordability[geography_level] = area_level,
+			            Affordability[building_type] = building,
+			            Affordability[year] = shown_year
+			        )
+			    )
+		formatString: "€"#,0
+		displayFolder: Measures
+
+	/// Like-for-like price change since 2015.
+	measure 'Price growth' =
+			VAR area_level = [Area level]
+			VAR building = [Building type]
+			VAR shown_year = SELECTEDVALUE ( Affordability[year], [Latest year] )
+			RETURN
+			    IF (
+			        shown_year <= [Latest year],
+			        CALCULATE (
+			            MAX ( Affordability[price_growth_pct] ),
+			            Affordability[geography_level] = area_level,
+			            Affordability[building_type] = building,
+			            Affordability[year] = shown_year
+			        )
+			    )
+		formatString: 0.0"%"
+		displayFolder: Measures
+
+	/// Change in median household income since 2015.
+	measure 'Income growth' =
+			VAR area_level = [Area level]
+			VAR building = [Building type]
+			VAR shown_year = SELECTEDVALUE ( Affordability[year], [Latest year] )
+			RETURN
+			    IF (
+			        shown_year <= [Latest year],
+			        CALCULATE (
+			            MAX ( Affordability[local_income_growth_pct] ),
+			            Affordability[geography_level] = area_level,
+			            Affordability[building_type] = building,
+			            Affordability[year] = shown_year
+			        )
+			    )
+		formatString: 0.0"%"
+		displayFolder: Measures
+
+	/// The multiple in the first year, for comparison with the latest one.
+	measure 'Price to income in 2015' =
+			CALCULATE ( [Price to income], Affordability[year] = 2015 )
+		formatString: 0.0"×"
+		displayFolder: Measures
+
+	/// Postal areas where the chosen home costs at most five yearly incomes, out of those with data.
+	measure 'Affordable areas' =
+			VAR building = [Building type]
+			VAR latest = [Latest year]
+			VAR factor = [Home size factor]
+			VAR areas =
+			    CALCULATETABLE (
+			        Affordability,
+			        Affordability[geography_level] = "postal_area",
+			        Affordability[building_type] = building,
+			        Affordability[year] = latest,
+			        NOT ISBLANK ( Affordability[price_to_income] )
+			    )
+			VAR affordable =
+			    COUNTROWS ( FILTER ( areas, Affordability[price_to_income] * factor <= 5 ) )
+			RETURN
+			    COALESCE ( affordable, 0 ) & " of " & COALESCE ( COUNTROWS ( areas ), 0 )
+		displayFolder: Measures
+
+	/// One sentence that answers the question for the current selection.
+	measure 'Headline' =
+			VAR area_level = [Area level]
+			VAR area =
+			    CALCULATE (
+			        SELECTEDVALUE ( Affordability[geography_name] ),
+			        Affordability[geography_level] = area_level
+			    )
+			VAR multiple = [Price to income]
+			RETURN
+			    IF (
+			        ISBLANK ( multiple ),
+			        "Too few sales to show " & COALESCE ( area, "this selection" ) & " in " & [Latest year] & ".",
+			        "In " & [Latest year] & ", a " & [Chosen home size] & " m² home in "
+			            & COALESCE ( area, "the selected areas" ) & " cost "
+			            & FORMAT ( multiple, "0.0", "en-US" ) & " years of a typical household's income."
+			    )
+		displayFolder: Text
+
+	/// Source, data year and coverage for the footer.
+	measure 'Data note' =
+			VAR building = [Building type]
+			VAR latest = [Latest year]
+			VAR all_areas =
+			    CALCULATETABLE (
+			        Affordability,
+			        REMOVEFILTERS ( Affordability ),
+			        Affordability[geography_level] = "postal_area",
+			        Affordability[building_type] = building,
+			        Affordability[year] = latest
+			    )
+			VAR without_price =
+			    COUNTROWS ( FILTER ( all_areas, ISBLANK ( Affordability[price_to_income] ) ) )
+			VAR updated = CALCULATE ( MAX ( Affordability[data_updated_on] ), REMOVEFILTERS ( Affordability ) )
+			RETURN
+			    "Data year " & latest & ", updated " & FORMAT ( updated, "d mmm yyyy", "en-US" ) & ". "
+			        & COALESCE ( without_price, 0 ) & " of " & COUNTROWS ( all_areas )
+			        & " postal areas had too few sales to show."
+		displayFolder: Text
+
+	/// Newest year with prices, incomes and mortgage rates.
+	measure 'Latest year' =
+			CALCULATE (
+			    MAX ( Affordability[year] ),
+			    REMOVEFILTERS ( Affordability ),
+			    Affordability[is_headline_year] = TRUE ()
+			)
+		formatString: 0
+		isHidden
+		displayFolder: Helpers
+
+	/// Which level to read: the selected postal area, the selected municipality or the whole region.
+	measure 'Area level' =
+			IF (
+			    ISFILTERED ( Affordability[geography_id] ),
+			    "postal_area",
+			    COALESCE (
+			        SELECTEDVALUE ( Affordability[geography_level] ),
+			        IF ( ISFILTERED ( Affordability[municipality] ), "municipality", "region" )
+			    )
+			)
+		isHidden
+		displayFolder: Helpers
+
+	/// The selected building type, or all types together.
+	measure 'Building type' =
+			SELECTEDVALUE ( Affordability[building_type], "All types" )
+		isHidden
+		displayFolder: Helpers
+
+	/// The selected home size in m², 60 by default.
+	measure 'Chosen home size' =
+			SELECTEDVALUE ( 'Home size'[Home size], 60 )
+		formatString: 0
+		isHidden
+		displayFolder: Helpers
+
+	/// dbt calculates the measures for 60 m² (home_size_m2 in dbt_project.yml).
+	measure 'Home size factor' =
+			[Chosen home size] / 60
+		isHidden
+		displayFolder: Helpers
+
+	column affordability_id
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: affordability_id
+
+	column geography_level
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: geography_level
+
+	column geography_id
+		dataType: string
+		summarizeBy: none
+		sourceColumn: geography_id
+
+	column municipality
+		dataType: string
+		summarizeBy: none
+		sourceColumn: municipality
+
+	column geography_name
+		dataType: string
+		summarizeBy: none
+		sourceColumn: geography_name
+
+	column building_type
+		dataType: string
+		summarizeBy: none
+		sourceColumn: building_type
+
+	column year
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: year
+
+	column is_headline_year
+		dataType: boolean
+		isHidden
+		summarizeBy: none
+		sourceColumn: is_headline_year
+
+	column sales_count
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: sales_count
+
+	column household_count
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: household_count
+
+	column price_per_m2
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: price_per_m2
+
+	column price_growth_pct
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: price_growth_pct
+
+	column home_price
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: home_price
+
+	column local_median_income
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: local_median_income
+
+	column local_income_growth_pct
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: local_income_growth_pct
+
+	column regional_median_income
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: regional_median_income
+
+	column price_to_income
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: price_to_income
+
+	column mortgage_rate_pct
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: mortgage_rate_pct
+
+	column monthly_payment
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: monthly_payment
+
+	column mortgage_burden_pct
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: mortgage_burden_pct
+
+	column data_updated_on
+		dataType: dateTime
+		formatString: d mmm yyyy
+		isHidden
+		summarizeBy: none
+		sourceColumn: data_updated_on
+
+	partition Affordability = m
+		mode: import
+		source =
+				let
+					Source = Snowflake.Databases(SnowflakeServer, "FHA_WH", [Role = "FHA_READER", Implementation = "2.0"]),
+					Database = Source{[Name = SnowflakeDatabase, Kind = "Database"]}[Data],
+					Marts = Database{[Name = "MARTS", Kind = "Schema"]}[Data],
+					Report = Marts{[Name = "RPT_HOME_AFFORDABILITY", Kind = "Table"]}[Data],
+					LowercaseNames = Table.TransformColumnNames(Report, Text.Lower),
+					Typed = Table.TransformColumnTypes(LowercaseNames, {
+						{"affordability_id", type text},
+						{"geography_level", type text},
+						{"geography_id", type text},
+						{"municipality", type text},
+						{"geography_name", type text},
+						{"building_type", type text},
+						{"year", Int64.Type},
+						{"is_headline_year", type logical},
+						{"sales_count", Int64.Type},
+						{"household_count", Int64.Type},
+						{"price_per_m2", type number},
+						{"price_growth_pct", type number},
+						{"home_price", type number},
+						{"local_median_income", type number},
+						{"local_income_growth_pct", type number},
+						{"regional_median_income", type number},
+						{"price_to_income", type number},
+						{"mortgage_rate_pct", type number},
+						{"monthly_payment", type number},
+						{"mortgage_burden_pct", type number},
+						{"data_updated_on", type date}
+					})
+				in
+					Typed

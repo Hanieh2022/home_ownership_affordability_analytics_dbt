@@ -1,0 +1,5 @@
+/// Snowflake account address: <organization>-<account>.snowflakecomputing.com
+expression SnowflakeServer = "myorg-myaccount.snowflakecomputing.com" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+
+/// FHA_PROD for the published dashboard, FHA_DEV while developing.
+expression SnowflakeDatabase = "FHA_PROD" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]

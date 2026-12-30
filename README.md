@@ -55,6 +55,10 @@ flowchart LR
 | Median disposable household income and number of households | Statistics Finland, Paavo table 12f3 | Yearly, in January |
 | Average rate on new home loans in Finland | European Central Bank, MFI interest rate statistics | Monthly |
 
+The dashboard map uses Statistics Finland's postal code areas for 2026, downloaded on 30 December
+2026 under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) and limited to the four
+municipalities.
+
 ### Only new data is processed
 
 1. **Detect.** Each source has a fingerprint: the release time for Statistics Finland, a hash of
@@ -94,7 +98,7 @@ assumptions are variables in [dbt_project.yml](dbt_project.yml).
 
 ### Tests
 
-- **dbt:** 36 data tests cover keys, relationships and plausible ranges. A unit test proves that
+- **dbt:** 37 data tests cover keys, relationships and plausible ranges. A unit test proves that
   a change in *which* homes were sold does not count as price growth.
 - **Python:** 19 tests cover downloading, parsing, loading and alerts.
 - **CI:** every pull request runs the Python tests and checks that the dbt project parses. The
@@ -142,8 +146,11 @@ You need Python 3.10 or newer and a Snowflake account. The commands are for Wind
    the public key.
 3. Put the public key in [snowflake/setup.sql](snowflake/setup.sql) and run the script in
    Snowflake as `ACCOUNTADMIN`.
-4. Copy `.env.example` to `.env` and fill it in.
-5. Load the data and build the models in the development database:
+4. Do the same for the dashboard's read-only user: run `python scripts/generate_key.py fha_reader`,
+   then [snowflake/dashboard_reader.sql](snowflake/dashboard_reader.sql). dbt needs this role to
+   exist, because it grants it access to the dashboard table.
+5. Copy `.env.example` to `.env` and fill it in.
+6. Load the data and build the models in the development database:
 
    ```powershell
    dotenv run -- python -m ingestion --target dev
@@ -166,6 +173,7 @@ models/              dbt models: staging, intermediate, marts
 macros/              Shared SQL: mortgage payment, geography levels, deletes
 tests/               dbt and Python tests
 snowflake/           One-time warehouse setup
+powerbi/             Dashboard as a Power BI project (text files)
 scripts/             Key generation and Slack messages
 .github/workflows/   Daily pipeline and pull request checks
 ```

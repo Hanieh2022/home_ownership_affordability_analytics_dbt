@@ -19,6 +19,9 @@ models:
     description: >
       Dashboard table. One row per geography, building type and year. Always filter to one
       geography_level and one building_type, because rows at different levels overlap.
+    config:
+      grants:
+        select: [fha_reader]
     columns:
       - name: affordability_id
         data_tests: [unique, not_null]
@@ -32,6 +35,9 @@ models:
         data_tests: [not_null]
       - name: is_headline_year
         description: True for the newest year with prices, income and mortgage rates.
+      - name: data_updated_on
+        description: Date when prices or incomes last changed in the warehouse.
+        data_tests: [not_null]
       - name: price_per_m2
         description: >
           Average EUR per m2, weighted by number of sales. Describes what was actually sold
