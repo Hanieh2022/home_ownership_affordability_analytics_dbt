@@ -1,3 +1,4 @@
+import os
 import pandas as pd
 import requests
 from io import StringIO
@@ -261,7 +262,7 @@ df = pd.read_csv(StringIO(response.text))
 
 # Save to the database (PostgreSQL)
 engine = create_engine(
-    "postgresql+psycopg2://postgres:Hanieh@localhost:5432/finnish_housing_analytics"
+    os.environ["POSTGRES_URL"]
 )
 
 df.to_sql(

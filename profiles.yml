@@ -1,12 +1,18 @@
-finnish_housing_analytics: 
-    target: dev
-    outputs:
-        dev:
-            type: postgres
-            host: localhost
-            user: postgres
-            password: Hanieh
-            port: 5432
-            dbname: finnish_housing_analytics
-            schema: analytics
-            threads: 4
+# Contains no secrets: everything sensitive comes from environment variables.
+# See .env.example.
+finnish_housing_analytics:
+  target: dev
+  outputs:
+    dev: &snowflake
+      type: snowflake
+      account: "{{ env_var('SNOWFLAKE_ACCOUNT') }}"
+      user: "{{ env_var('SNOWFLAKE_USER') }}"
+      private_key_path: "{{ env_var('SNOWFLAKE_PRIVATE_KEY_PATH') }}"
+      role: FHA_TRANSFORMER
+      warehouse: FHA_WH
+      database: FHA_DEV
+      schema: ANALYTICS
+      threads: 4
+    prod:
+      <<: *snowflake
+      database: FHA_PROD
