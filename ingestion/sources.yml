@@ -1,0 +1,50 @@
+# Each entry becomes one table in the RAW schema.
+#
+# PxWeb dimension settings:
+#   code_prefix   start of the field name; the rest holds a version date that changes
+#   label_column  also store the readable label under this name
+#   values        load only these codes
+#   pattern       load only codes matching this regular expression
+#   min_value     load only codes from this value onwards (new years are picked up)
+
+house_prices:
+  type: pxweb
+  folder: StatFin/ashi
+  table: 13mu
+  dimensions:
+    postal_code:
+      code_prefix: postinumeroalue
+      label_column: postal_area
+      pattern: '^0[0-2]\d{3}$'
+    building_type:
+      code_prefix: talotyyppi
+      label_column: building_type_name
+    measure:
+      code_prefix: contentscode
+      values: [keskihinta_aritm_nw, lkm_julk20]  # price per m2, number of sales
+    year:
+      code_prefix: timeperiod
+      min_value: "2015"
+
+household_income:
+  type: pxweb
+  folder: Postinumeroalueittainen_avoin_tieto
+  release_folders: true  # one subfolder per release year; use the newest
+  table: 12f3
+  dimensions:
+    postal_code:
+      code_prefix: postinumeroalue
+      label_column: postal_area
+      pattern: '^0[0-2]\d{3}$'
+    measure:
+      code_prefix: contentscode
+      values: [tr_kuty, tr_mtu]  # number of households, median income
+    year:
+      code_prefix: timeperiod
+      min_value: "2015"
+
+mortgage_rates:
+  type: ecb
+  # Finland, new loans to households for house purchase, monthly, % per year
+  series: MIR/M.FI.B.A2C.A.R.A.2250.EUR.N
+  start_period: "2015-01"

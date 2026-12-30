@@ -1,0 +1,17 @@
+version: 2
+
+sources:
+  - name: raw
+    description: Loaded by the ingestion package. Holds only current values, one row per cell.
+    schema: raw
+    tables:
+      - name: house_prices
+        description: Statistics Finland table 13mu, old dwellings in housing companies, yearly.
+      - name: household_income
+        description: Statistics Finland Paavo table 12f3, household disposable income, yearly.
+      - name: mortgage_rates
+        description: ECB series, average rate on new home loans in Finland, monthly.
+        config:
+          loaded_at_field: loaded_at
+          freshness:
+            warn_after: {count: 50, period: day}
