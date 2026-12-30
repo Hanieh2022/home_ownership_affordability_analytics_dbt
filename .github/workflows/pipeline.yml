@@ -1,0 +1,86 @@
+# Checks every source once a day. Snowflake is used only when there is a new release.
+name: Data pipeline
+
+on:
+  schedule:
+    - cron: "37 7 * * *"  # UTC; Statistics Finland publishes in the morning
+  workflow_dispatch:
+    inputs:
+      force:
+        description: Load and rebuild even without a new release
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: production-pipeline
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      SNOWFLAKE_ACCOUNT: ${{ secrets.SNOWFLAKE_ACCOUNT }}
+      SNOWFLAKE_USER: ${{ secrets.SNOWFLAKE_USER }}
+      RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - run: pip install -r requirements.txt
+
+      - name: Write the Snowflake key to a private file
+        env:
+          PRIVATE_KEY: ${{ secrets.SNOWFLAKE_PRIVATE_KEY }}
+        run: |
+          key_path="$RUNNER_TEMP/snowflake_key.p8"
+          (umask 077 && printf '%s\n' "$PRIVATE_KEY" > "$key_path")
+          echo "SNOWFLAKE_PRIVATE_KEY_PATH=$key_path" >> "$GITHUB_ENV"
+
+      # Remembers which releases are loaded. If it is lost, the next run compares
+      # everything again and changes nothing, so this only saves time and cost.
+      - uses: actions/cache/restore@v6
+        with:
+          path: .state
+          key: ingestion-state-${{ github.run_id }}
+          restore-keys: ingestion-state-
+
+      - name: Load new releases
+        id: ingest
+        env:
+          FORCE: ${{ inputs.force && '--force' || '' }}
+        run: python -m ingestion --target prod $FORCE
+
+      - name: Build and test the models
+        if: steps.ingest.outputs.new_release == 'true'
+        run: |
+          dbt deps
+          dbt build --target prod
+
+      # Saved only after everything succeeded, so a failed run is retried the next day.
+      - uses: actions/cache/save@v6
+        with:
+          path: .state
+          key: ingestion-state-${{ github.run_id }}-${{ github.run_attempt }}
+
+      - name: Report new data
+        if: steps.ingest.outputs.rows_changed == 'true'
+        env:
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+          SUMMARY: ${{ steps.ingest.outputs.summary }}
+        run: |
+          python3 scripts/notify_slack.py ":white_check_mark: New housing data is live. $SUMMARY"
+
+      - name: Report failure
+        if: failure()
+        env:
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+        run: |
+          python3 scripts/notify_slack.py ":rotating_light: The housing data pipeline failed. $RUN_URL"

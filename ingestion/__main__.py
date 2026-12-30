@@ -7,6 +7,7 @@
 import argparse
 import json
 import logging
+import os
 from pathlib import Path
 
 import yaml
@@ -30,6 +31,7 @@ def main() -> int:
     session = create_session()
     connection = None
     failed = []
+    loaded = {}
 
     try:
         for name, config in sources.items():
@@ -59,6 +61,7 @@ def main() -> int:
                     "%s: %d inserted, %d updated, %d deleted",
                     name, result.inserted, result.updated, result.deleted,
                 )
+                loaded[name] = result
                 state[name] = fingerprint
                 state_path.parent.mkdir(parents=True, exist_ok=True)
                 state_path.write_text(json.dumps(state, indent=2), "utf-8")
@@ -69,9 +72,26 @@ def main() -> int:
         if connection:
             connection.close()
 
+    write_github_output(loaded)
     if failed:
         log.error("failed sources: %s", ", ".join(failed))
     return 1 if failed else 0
+
+
+def write_github_output(loaded: dict) -> None:
+    """Tell later GitHub Actions steps whether to run dbt and what to report."""
+    path = os.environ.get("GITHUB_OUTPUT")
+    if not path:
+        return
+    changed = {name: result for name, result in loaded.items() if result.changed}
+    summary = "; ".join(
+        f"{name}: {result.inserted} new, {result.updated} revised, {result.deleted} removed"
+        for name, result in changed.items()
+    )
+    with open(path, "a", encoding="utf-8") as file:
+        file.write(f"new_release={str(bool(loaded)).lower()}\n")
+        file.write(f"rows_changed={str(bool(changed)).lower()}\n")
+        file.write(f"summary={summary}\n")
 
 
 def parse_args() -> argparse.Namespace:
