@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "home_affordability"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "35160453-6e2c-487c-b737-9da257a2d685"
+  }
+}

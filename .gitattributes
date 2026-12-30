@@ -1,0 +1,3 @@
+# Large generated file: skip line-by-line diffs
+powerbi/**/metro_postal_areas.json -diff linguist-generated
+powerbi/**/BaseThemes/*.json -diff linguist-generated

@@ -3,9 +3,9 @@
   "name": "burden_trend",
   "position": {
     "x": 430,
-    "y": 184,
+    "y": 220,
     "z": 8000,
-    "height": 232,
+    "height": 228,
     "width": 404,
     "tabOrder": 8000
   },
@@ -180,6 +180,13 @@
                       "Value": "'#e7e7e7'"
                     }
                   }
+                }
+              }
+            },
+            "start": {
+              "expr": {
+                "Literal": {
+                  "Value": "0D"
                 }
               }
             }

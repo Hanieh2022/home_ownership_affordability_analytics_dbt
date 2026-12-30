@@ -3,10 +3,10 @@
   "name": "size_filter",
   "position": {
     "x": 1070,
-    "y": 12,
+    "y": 8,
     "z": 5000,
-    "height": 60,
-    "width": 190,
+    "height": 62,
+    "width": 194,
     "tabOrder": 5000
   },
   "visual": {

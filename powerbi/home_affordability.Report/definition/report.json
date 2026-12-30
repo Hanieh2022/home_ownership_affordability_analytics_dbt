@@ -6,7 +6,7 @@
       "reportVersionAtImport": {
         "visual": "2.16.0",
         "report": "3.5.0",
-        "page": "2.2.0"
+        "page": "2.4.0"
       },
       "type": "SharedResources"
     },
@@ -15,7 +15,7 @@
       "reportVersionAtImport": {
         "visual": "2.16.0",
         "report": "3.5.0",
-        "page": "2.2.0"
+        "page": "2.4.0"
       },
       "type": "RegisteredResources"
     }
@@ -54,5 +54,6 @@
     "defaultDrillFilterOtherVisuals": true,
     "allowChangeFilterTypes": true,
     "useEnhancedTooltips": true
-  }
+  },
+  "linguisticSchemaSyncVersion": 2
 }

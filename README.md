@@ -45,7 +45,7 @@ flowchart LR
 | Warehouse | Snowflake |
 | Transformation and tests | dbt |
 | Automation and alerts | GitHub Actions, Slack |
-| Dashboard | Power BI (in progress) |
+| Dashboard | Power BI |
 
 ### Data sources
 
@@ -103,6 +103,23 @@ assumptions are variables in [dbt_project.yml](dbt_project.yml).
 - **Python:** 19 tests cover downloading, parsing, loading and alerts.
 - **CI:** every pull request runs the Python tests and checks that the dbt project parses. The
   dbt tests need Snowflake, so they run in the pipeline.
+
+## Dashboard
+
+One page answers the question for the whole region, a municipality or a single postal area:
+
+- **Key figures:** price-to-income multiple, mortgage burden, home price, and the number of postal
+  areas where a home costs at most five yearly incomes
+- **Trends:** prices against incomes since 2015, and mortgage burden by year
+- **Comparison:** municipalities in 2015 and the latest year, a map, and a sortable table of postal
+  areas
+
+Filters for municipality, building type and home size change all the figures they apply to.
+
+The dashboard is stored as text in [powerbi/](powerbi/), so changes can be reviewed like code. To
+open it, use Power BI Desktop with [home_affordability.pbip](powerbi/home_affordability.pbip), set
+`SnowflakeServer` under **Transform data** → **Edit parameters**, and sign in as `FHA_READER` with
+its key pair.
 
 ## Design decisions
 
