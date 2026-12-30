@@ -1,0 +1,60 @@
+version: 2
+
+models:
+  - name: stg_statfin__house_prices
+    description: One row per postal code, building type and year.
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [postal_code, building_type_code, year]
+    columns:
+      - name: postal_code
+        data_tests: [not_null]
+      - name: municipality
+        data_tests: [not_null]
+      - name: building_type_code
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ["1", "2", "3", "5"]
+      - name: price_per_m2
+        description: Average price in EUR per m2. Null when there were too few sales to publish.
+        data_tests:
+          - dbt_utils.accepted_range:
+              arguments: {min_value: 500, max_value: 20000}
+      - name: sales_count
+        description: Number of sales. Null when there were none.
+        data_tests:
+          - not_null:
+              config:
+                where: price_per_m2 is not null
+
+  - name: stg_statfin__household_income
+    description: One row per postal code and year.
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [postal_code, year]
+    columns:
+      - name: postal_code
+        data_tests: [not_null]
+      - name: municipality
+        data_tests: [not_null]
+      - name: household_count
+        data_tests: [not_null]
+      - name: median_income
+        description: Median disposable (after tax) household income in EUR per year.
+        data_tests:
+          - dbt_utils.accepted_range:
+              arguments: {min_value: 5000, max_value: 250000}
+
+  - name: stg_ecb__mortgage_rates
+    description: One row per month.
+    columns:
+      - name: month_start
+        data_tests: [unique, not_null]
+      - name: mortgage_rate_pct
+        data_tests:
+          - not_null
+          - dbt_utils.accepted_range:
+              arguments: {min_value: -1, max_value: 20}

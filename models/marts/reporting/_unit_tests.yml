@@ -1,0 +1,38 @@
+version: 2
+
+unit_tests:
+  - name: price_growth_ignores_changes_in_what_was_sold
+    description: >
+      Studios appear only in the later year and are expensive. They raise the average price
+      but must not count as growth: terraced houses rose by exactly 10%.
+    model: agg_house_prices
+    given:
+      - input: ref('dim_postal_area')
+        rows:
+          - {postal_code: "01700", municipality: Vantaa}
+      - input: ref('fct_house_prices')
+        rows:
+          - {postal_code: "01700", building_type_code: "5", building_type: Terraced, year: 2015, price_per_m2: 3000, sales_count: 10}
+          - {postal_code: "01700", building_type_code: "1", building_type: Studio, year: 2015, price_per_m2: null, sales_count: null}
+          - {postal_code: "01700", building_type_code: "5", building_type: Terraced, year: 2024, price_per_m2: 3300, sales_count: 10}
+          - {postal_code: "01700", building_type_code: "1", building_type: Studio, year: 2024, price_per_m2: 5300, sales_count: 10}
+    expect:
+      rows:
+          - {geography_level: region, geography_id: metro, building_type: All types, year: 2015, price_per_m2: 3000, price_growth_pct: 0}
+          - {geography_level: region, geography_id: metro, building_type: All types, year: 2024, price_per_m2: 4300, price_growth_pct: 10}
+          - {geography_level: region, geography_id: metro, building_type: Terraced, year: 2015, price_per_m2: 3000, price_growth_pct: 0}
+          - {geography_level: region, geography_id: metro, building_type: Terraced, year: 2024, price_per_m2: 3300, price_growth_pct: 10}
+          - {geography_level: region, geography_id: metro, building_type: Studio, year: 2015, price_per_m2: null, price_growth_pct: null}
+          - {geography_level: region, geography_id: metro, building_type: Studio, year: 2024, price_per_m2: 5300, price_growth_pct: null}
+          - {geography_level: municipality, geography_id: Vantaa, building_type: All types, year: 2015, price_per_m2: 3000, price_growth_pct: 0}
+          - {geography_level: municipality, geography_id: Vantaa, building_type: All types, year: 2024, price_per_m2: 4300, price_growth_pct: 10}
+          - {geography_level: municipality, geography_id: Vantaa, building_type: Terraced, year: 2015, price_per_m2: 3000, price_growth_pct: 0}
+          - {geography_level: municipality, geography_id: Vantaa, building_type: Terraced, year: 2024, price_per_m2: 3300, price_growth_pct: 10}
+          - {geography_level: municipality, geography_id: Vantaa, building_type: Studio, year: 2015, price_per_m2: null, price_growth_pct: null}
+          - {geography_level: municipality, geography_id: Vantaa, building_type: Studio, year: 2024, price_per_m2: 5300, price_growth_pct: null}
+          - {geography_level: postal_area, geography_id: "01700", building_type: All types, year: 2015, price_per_m2: 3000, price_growth_pct: 0}
+          - {geography_level: postal_area, geography_id: "01700", building_type: All types, year: 2024, price_per_m2: 4300, price_growth_pct: 10}
+          - {geography_level: postal_area, geography_id: "01700", building_type: Terraced, year: 2015, price_per_m2: 3000, price_growth_pct: 0}
+          - {geography_level: postal_area, geography_id: "01700", building_type: Terraced, year: 2024, price_per_m2: 3300, price_growth_pct: 10}
+          - {geography_level: postal_area, geography_id: "01700", building_type: Studio, year: 2015, price_per_m2: null, price_growth_pct: null}
+          - {geography_level: postal_area, geography_id: "01700", building_type: Studio, year: 2024, price_per_m2: 5300, price_growth_pct: null}

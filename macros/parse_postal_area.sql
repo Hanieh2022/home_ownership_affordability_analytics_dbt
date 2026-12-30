@@ -1,21 +1,9 @@
-{% macro parse_postal_area(table_alias, column_name) %}
-    cast(left({{ table_alias }}."{{ column_name }}", 5) as text) as postal_code,
+{# Splits a label such as "00100  Helsinki keskusta (Helsinki)" into its parts. #}
 
-    cast(regexp_replace(
-        {{ table_alias }}."{{ column_name }}",
-        '.*\(([^)]+)\).*',
-        '\1'
-    ) as text) as municipality,
+{% macro postal_area_name(column) -%}
+    trim(regexp_replace(substr({{ column }}, 6), '[(][^()]*[)][ ]*$', ''))
+{%- endmacro %}
 
-    cast(trim(
-        regexp_replace(
-            regexp_replace(
-                {{ table_alias }}."{{ column_name }}",
-                '\s*\([^)]*\)\s*$',
-                ''
-            ),
-            '^\d{5}\s+',
-            ''
-        )
-    ) as text) as area_name
-{% endmacro %}
+{% macro postal_area_municipality(column) -%}
+    trim(regexp_replace(regexp_replace({{ column }}, '^.*[(]', ''), '[)][ ]*$', ''))
+{%- endmacro %}

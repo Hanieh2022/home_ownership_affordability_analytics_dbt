@@ -1,0 +1,14 @@
+version: 2
+
+models:
+  - name: int_postal_areas
+    description: One row per postal code in the Helsinki metropolitan area.
+    columns:
+      - name: postal_code
+        data_tests: [unique, not_null]
+
+  - name: int_mortgage_rates__yearly
+    description: Average mortgage rate per complete year.
+    columns:
+      - name: year
+        data_tests: [unique, not_null]

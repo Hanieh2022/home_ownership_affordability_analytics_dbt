@@ -1,0 +1,42 @@
+version: 2
+
+models:
+  - name: dim_postal_area
+    description: One row per postal code in the Helsinki metropolitan area.
+    columns:
+      - name: postal_code
+        data_tests: [unique, not_null]
+      - name: area_name
+        data_tests: [not_null]
+      - name: municipality
+        data_tests: [not_null]
+
+  - name: fct_house_prices
+    description: >
+      One row per postal code, building type and year. Incremental: only rows changed by
+      the latest load are merged.
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [postal_code, building_type_code, year]
+    columns:
+      - name: postal_code
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_postal_area')
+                field: postal_code
+
+  - name: fct_household_income
+    description: One row per postal code and year. Incremental, like fct_house_prices.
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [postal_code, year]
+    columns:
+      - name: postal_code
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_postal_area')
+                field: postal_code

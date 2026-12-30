@@ -12,10 +12,21 @@ analysis-paths: ["analyses"]
 
 clean-targets: ["target", "dbt_packages"]
 
+vars:
+  # Assumptions behind the affordability measures. Show them on the dashboard.
+  home_size_m2: 60
+  down_payment_share: 0.15
+  loan_term_years: 25
+  base_year: 2015
+  metro_municipalities: ["Helsinki", "Espoo", "Vantaa", "Kauniainen"]
+
 models:
   finnish_housing_analytics:
     staging:
       +schema: staging
+      +materialized: view
+    intermediate:
+      +schema: intermediate
       +materialized: view
     marts:
       +schema: marts
