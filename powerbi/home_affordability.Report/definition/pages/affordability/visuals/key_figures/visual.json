@@ -59,6 +59,21 @@
               "queryRef": "Affordability.Home price",
               "nativeQueryRef": "Home price",
               "displayName": "Home price"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Affordability"
+                    }
+                  },
+                  "Property": "Median income"
+                }
+              },
+              "queryRef": "Affordability.Median income",
+              "nativeQueryRef": "Median income",
+              "displayName": "Median household income (region, per year)"
             }
           ]
         }
