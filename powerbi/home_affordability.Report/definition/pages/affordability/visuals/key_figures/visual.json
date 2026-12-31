@@ -72,8 +72,8 @@
                 }
               },
               "queryRef": "Affordability.Median income",
-              "nativeQueryRef": "Median income",
-              "displayName": "Median household income (region, per year)"
+              "nativeQueryRef": "Median household income",
+              "displayName": "Median household income"
             }
           ]
         }

@@ -59,22 +59,6 @@ table Affordability
 		displayFolder: Measures
 		lineageTag: a4c27ea0-b790-4fef-89b0-96962bf7ed0d
 
-	/// The region's yearly median household income, the one used in both affordability measures.
-	measure 'Median income' =
-			VAR shown_year = [Shown year]
-			RETURN
-			    IF (
-			        shown_year <= [Latest year],
-			        CALCULATE (
-			            MAX ( Affordability[regional_median_income] ),
-			            REMOVEFILTERS ( Affordability ),
-			            Affordability[year] = shown_year
-			        )
-			    )
-		formatString: "€"#,0
-		displayFolder: Measures
-		lineageTag: 658df5f5-ed9f-4c3b-ab6b-ee3adadfe32d
-
 	/// Average price per m², weighted by number of sales.
 	measure 'Price per m²' =
 			VAR area_level = [Area level]
@@ -241,6 +225,22 @@ table Affordability
 		isHidden
 		displayFolder: Helpers
 		lineageTag: b12b3f5f-b752-4cb6-9571-a40fb0dbf0d8
+
+	/// The region's yearly median household income, the one used in both affordability measures.
+	measure 'Median income' =
+			VAR shown_year = [Shown year]
+			RETURN
+			    IF (
+			        shown_year <= [Latest year],
+			        CALCULATE (
+			            MAX ( Affordability[regional_median_income] ),
+			            REMOVEFILTERS ( Affordability ),
+			            Affordability[year] = shown_year
+			        )
+			    )
+		formatString: "€"#,0
+		displayFolder: Measures
+		lineageTag: 658df5f5-ed9f-4c3b-ab6b-ee3adadfe32d
 
 	column affordability_id
 		dataType: string
