@@ -1,11 +1,12 @@
 /// One row per area, building type and year, built by dbt (rpt_home_affordability).
 table Affordability
+	lineageTag: e62a42a0-ba7b-4568-ad3c-245a5bc00932
 
 	/// Home price as a multiple of the region's yearly median household income.
 	measure 'Price to income' =
 			VAR area_level = [Area level]
 			VAR building = [Building type]
-			VAR shown_year = SELECTEDVALUE ( Affordability[year], [Latest year] )
+			VAR shown_year = [Shown year]
 			RETURN
 			    IF (
 			        shown_year <= [Latest year],
@@ -18,12 +19,13 @@ table Affordability
 			    )
 		formatString: 0.0"×"
 		displayFolder: Measures
+		lineageTag: c6b0023e-4ef8-4250-a058-f45dc07d1869
 
 	/// Monthly loan payment as a share of the region's monthly median household income.
 	measure 'Mortgage burden' =
 			VAR area_level = [Area level]
 			VAR building = [Building type]
-			VAR shown_year = SELECTEDVALUE ( Affordability[year], [Latest year] )
+			VAR shown_year = [Shown year]
 			RETURN
 			    IF (
 			        shown_year <= [Latest year],
@@ -36,12 +38,13 @@ table Affordability
 			    )
 		formatString: 0.0"%"
 		displayFolder: Measures
+		lineageTag: 6dc2a2a4-4d5b-44d6-a459-1a3d1add4b70
 
 	/// Price of a home of the chosen size.
 	measure 'Home price' =
 			VAR area_level = [Area level]
 			VAR building = [Building type]
-			VAR shown_year = SELECTEDVALUE ( Affordability[year], [Latest year] )
+			VAR shown_year = [Shown year]
 			RETURN
 			    IF (
 			        shown_year <= [Latest year],
@@ -54,12 +57,13 @@ table Affordability
 			    )
 		formatString: "€"#,0
 		displayFolder: Measures
+		lineageTag: a4c27ea0-b790-4fef-89b0-96962bf7ed0d
 
 	/// Average price per m², weighted by number of sales.
 	measure 'Price per m²' =
 			VAR area_level = [Area level]
 			VAR building = [Building type]
-			VAR shown_year = SELECTEDVALUE ( Affordability[year], [Latest year] )
+			VAR shown_year = [Shown year]
 			RETURN
 			    IF (
 			        shown_year <= [Latest year],
@@ -72,12 +76,13 @@ table Affordability
 			    )
 		formatString: "€"#,0
 		displayFolder: Measures
+		lineageTag: bed19f0e-1fe9-4e26-8ee1-385b16dccc82
 
 	/// Like-for-like price change since 2015.
 	measure 'Price growth' =
 			VAR area_level = [Area level]
 			VAR building = [Building type]
-			VAR shown_year = SELECTEDVALUE ( Affordability[year], [Latest year] )
+			VAR shown_year = [Shown year]
 			RETURN
 			    IF (
 			        shown_year <= [Latest year],
@@ -90,12 +95,13 @@ table Affordability
 			    )
 		formatString: 0.0"%"
 		displayFolder: Measures
+		lineageTag: 3afc983b-155a-4745-94df-fa324af8b348
 
 	/// Change in median household income since 2015.
 	measure 'Income growth' =
 			VAR area_level = [Area level]
 			VAR building = [Building type]
-			VAR shown_year = SELECTEDVALUE ( Affordability[year], [Latest year] )
+			VAR shown_year = [Shown year]
 			RETURN
 			    IF (
 			        shown_year <= [Latest year],
@@ -108,34 +114,16 @@ table Affordability
 			    )
 		formatString: 0.0"%"
 		displayFolder: Measures
+		lineageTag: 87e6d46f-b343-4ae9-a883-96e31efe298e
 
 	/// The multiple in the first year, for comparison with the latest one.
-	measure 'Price to income in 2015' =
-			CALCULATE ( [Price to income], Affordability[year] = 2015 )
+	measure 'Price to income in 2015' = CALCULATE ( [Price to income], Affordability[year] = 2015 )
 		formatString: 0.0"×"
 		displayFolder: Measures
-
-	/// Postal areas where the chosen home costs at most five yearly incomes, out of those with data.
-	measure 'Affordable areas' =
-			VAR building = [Building type]
-			VAR latest = [Latest year]
-			VAR factor = [Home size factor]
-			VAR areas =
-			    CALCULATETABLE (
-			        Affordability,
-			        Affordability[geography_level] = "postal_area",
-			        Affordability[building_type] = building,
-			        Affordability[year] = latest,
-			        NOT ISBLANK ( Affordability[price_to_income] )
-			    )
-			VAR affordable =
-			    COUNTROWS ( FILTER ( areas, Affordability[price_to_income] * factor <= 5 ) )
-			RETURN
-			    COALESCE ( affordable, 0 ) & " of " & COALESCE ( COUNTROWS ( areas ), 0 )
-		displayFolder: Measures
+		lineageTag: 88dbf502-9423-401e-81b8-3cbfb7548133
 
 	/// One sentence that answers the question for the current selection.
-	measure 'Headline' =
+	measure Headline =
 			VAR area_level = [Area level]
 			VAR area =
 			    CALCULATE (
@@ -146,33 +134,21 @@ table Affordability
 			RETURN
 			    IF (
 			        ISBLANK ( multiple ),
-			        "Too few sales to show " & COALESCE ( area, "this selection" ) & " in " & [Latest year] & ".",
-			        "In " & [Latest year] & ", a " & [Chosen home size] & " m² home in "
+			        "Too few sales to show " & COALESCE ( area, "this selection" ) & " in " & [Shown year] & ".",
+			        "In " & [Shown year] & ", a " & [Chosen home size] & " m² home in "
 			            & COALESCE ( area, "the selected areas" ) & " cost "
 			            & FORMAT ( multiple, "0.0", "en-US" ) & " years of a typical household's income."
 			    )
 		displayFolder: Text
+		lineageTag: 3aebee93-d27e-463d-8d23-2cbbe20bf05d
 
-	/// Source, data year and coverage for the footer.
+	/// Newest complete year and the date the data last changed, for the footer.
 	measure 'Data note' =
-			VAR building = [Building type]
-			VAR latest = [Latest year]
-			VAR all_areas =
-			    CALCULATETABLE (
-			        Affordability,
-			        REMOVEFILTERS ( Affordability ),
-			        Affordability[geography_level] = "postal_area",
-			        Affordability[building_type] = building,
-			        Affordability[year] = latest
-			    )
-			VAR without_price =
-			    COUNTROWS ( FILTER ( all_areas, ISBLANK ( Affordability[price_to_income] ) ) )
 			VAR updated = CALCULATE ( MAX ( Affordability[data_updated_on] ), REMOVEFILTERS ( Affordability ) )
 			RETURN
-			    "Data year " & latest & ", updated " & FORMAT ( updated, "d mmm yyyy", "en-US" ) & ". "
-			        & COALESCE ( without_price, 0 ) & " of " & COUNTROWS ( all_areas )
-			        & " postal areas had too few sales to show."
+			    "Latest complete data: " & [Latest year] & ", updated " & FORMAT ( updated, "d mmm yyyy", "en-US" ) & "."
 		displayFolder: Text
+		lineageTag: 00c65b42-0f8e-4a9e-b502-36f20508f583
 
 	/// Newest year with prices, incomes and mortgage rates.
 	measure 'Latest year' =
@@ -184,6 +160,7 @@ table Affordability
 		formatString: 0
 		isHidden
 		displayFolder: Helpers
+		lineageTag: cc8921bd-afa7-4e22-ac95-af31757e40c6
 
 	/// Which level to read: the selected postal area, the selected municipality or the whole region.
 	measure 'Area level' =
@@ -197,148 +174,215 @@ table Affordability
 			)
 		isHidden
 		displayFolder: Helpers
+		lineageTag: 74e4817b-3dae-4187-8bbd-7aa846def551
 
 	/// The selected building type, or all types together.
-	measure 'Building type' =
-			SELECTEDVALUE ( Affordability[building_type], "All types" )
+	measure 'Building type' = SELECTEDVALUE ( Affordability[building_type], "All types" )
 		isHidden
 		displayFolder: Helpers
+		lineageTag: 84312544-c959-4936-9a26-7f145efd0b91
 
 	/// The selected home size in m², 60 by default.
-	measure 'Chosen home size' =
-			SELECTEDVALUE ( 'Home size'[Home size], 60 )
+	measure 'Chosen home size' = SELECTEDVALUE ( 'Home size'[Home size], 60 )
 		formatString: 0
 		isHidden
 		displayFolder: Helpers
+		lineageTag: 08e576e2-8c6e-42c3-a869-e900624c10df
 
 	/// dbt calculates the measures for 60 m² (home_size_m2 in dbt_project.yml).
-	measure 'Home size factor' =
-			[Chosen home size] / 60
+	measure 'Home size factor' = [Chosen home size] / 60
 		isHidden
 		displayFolder: Helpers
+		lineageTag: c6eadb81-ae1c-4a18-80c0-5da37df8b62e
+
+	/// Explains the map colors and how many areas have no value.
+	measure 'Map note' =
+			VAR building = [Building type]
+			VAR shown_year = [Shown year]
+			VAR areas =
+			    CALCULATETABLE (
+			        Affordability,
+			        Affordability[geography_level] = "postal_area",
+			        Affordability[building_type] = building,
+			        Affordability[year] = shown_year
+			    )
+			VAR without_price =
+			    COUNTROWS ( FILTER ( areas, ISBLANK ( Affordability[price_to_income] ) ) )
+			RETURN
+			    "Darker is less affordable. Gray areas had too few sales ("
+			        & COALESCE ( without_price, 0 ) & " of " & COALESCE ( COUNTROWS ( areas ), 0 ) & " in " & shown_year & ")."
+		displayFolder: Text
+		lineageTag: 9738bf73-7025-4b6d-bcff-f48c935ec350
+
+	/// Names the two years compared in the municipality chart.
+	measure 'Municipality note' = "Home price in years of regional household income, 2015 and " & [Shown year]
+		displayFolder: Text
+		lineageTag: dad3149e-8c46-4fef-b688-9cfe5f04d4cc
+
+	/// The selected year, or the latest complete one.
+	measure 'Shown year' = SELECTEDVALUE ( Affordability[year], [Latest year] )
+		formatString: 0
+		isHidden
+		displayFolder: Helpers
+		lineageTag: b12b3f5f-b752-4cb6-9571-a40fb0dbf0d8
 
 	column affordability_id
 		dataType: string
 		isHidden
+		lineageTag: f2297ae1-c425-4c5e-b61b-b91b96e65df4
 		summarizeBy: none
 		sourceColumn: affordability_id
 
 	column geography_level
 		dataType: string
 		isHidden
+		lineageTag: 9c1866b5-8ccd-445e-8dbc-e8380d879423
 		summarizeBy: none
 		sourceColumn: geography_level
 
 	column geography_id
 		dataType: string
+		lineageTag: ac852cab-a0f8-40a8-b5fe-ffad58dbc649
 		summarizeBy: none
 		sourceColumn: geography_id
 
 	column municipality
 		dataType: string
+		lineageTag: 9696ecf7-08b1-44cd-a50e-5d03a504fa9c
 		summarizeBy: none
 		sourceColumn: municipality
 
 	column geography_name
 		dataType: string
+		lineageTag: 28bec8dc-3986-4b86-9b5f-b48c61e7f098
 		summarizeBy: none
 		sourceColumn: geography_name
 
 	column building_type
 		dataType: string
+		lineageTag: 0c4c18dd-6bf0-4c85-bccd-3562f16bc540
 		summarizeBy: none
 		sourceColumn: building_type
 
 	column year
 		dataType: int64
 		formatString: 0
+		lineageTag: 75a4b255-f472-469e-934b-2abfbc5a41c4
 		summarizeBy: none
 		sourceColumn: year
 
 	column is_headline_year
 		dataType: boolean
 		isHidden
+		lineageTag: 9e04aed0-803c-4c74-9d9b-277ab2147b70
 		summarizeBy: none
 		sourceColumn: is_headline_year
 
 	column sales_count
 		dataType: int64
 		isHidden
+		lineageTag: 0ab648e1-1358-460b-b60e-be74e2b9677b
 		summarizeBy: none
 		sourceColumn: sales_count
 
 	column household_count
 		dataType: int64
 		isHidden
+		lineageTag: 7aff62dd-e410-49ba-9c87-8afbc99f30d2
 		summarizeBy: none
 		sourceColumn: household_count
 
 	column price_per_m2
 		dataType: double
 		isHidden
+		lineageTag: bf227214-1964-4e69-b93e-440b2ba7caf8
 		summarizeBy: none
 		sourceColumn: price_per_m2
 
 	column price_growth_pct
 		dataType: double
 		isHidden
+		lineageTag: 5a29e38b-729c-4000-adf5-630e79474e2c
 		summarizeBy: none
 		sourceColumn: price_growth_pct
 
 	column home_price
 		dataType: double
 		isHidden
+		lineageTag: 3a30480e-456d-4337-a722-4be4ccf395f0
 		summarizeBy: none
 		sourceColumn: home_price
 
 	column local_median_income
 		dataType: double
 		isHidden
+		lineageTag: ba8ebe50-b6ac-4e7b-9eb9-ca16d42a652c
 		summarizeBy: none
 		sourceColumn: local_median_income
 
 	column local_income_growth_pct
 		dataType: double
 		isHidden
+		lineageTag: 63870305-671b-4e56-9440-50ff20b53ce3
 		summarizeBy: none
 		sourceColumn: local_income_growth_pct
 
 	column regional_median_income
 		dataType: double
 		isHidden
+		lineageTag: 9b2f5f7b-896c-418c-8723-674f4e302aa2
 		summarizeBy: none
 		sourceColumn: regional_median_income
 
 	column price_to_income
 		dataType: double
 		isHidden
+		lineageTag: 7907c5ea-8109-4866-8498-19be70319cf3
 		summarizeBy: none
 		sourceColumn: price_to_income
 
 	column mortgage_rate_pct
 		dataType: double
 		isHidden
+		lineageTag: e99feec7-6d98-4e35-8083-8473bf7b59d1
 		summarizeBy: none
 		sourceColumn: mortgage_rate_pct
 
 	column monthly_payment
 		dataType: double
 		isHidden
+		lineageTag: 74e906d0-367c-44f5-a5af-ff812d214062
 		summarizeBy: none
 		sourceColumn: monthly_payment
 
 	column mortgage_burden_pct
 		dataType: double
 		isHidden
+		lineageTag: 6c9baf13-608d-4d5d-ac17-b1cd61717187
 		summarizeBy: none
 		sourceColumn: mortgage_burden_pct
 
 	column data_updated_on
 		dataType: dateTime
-		formatString: d mmm yyyy
 		isHidden
+		formatString: d mmm yyyy
+		lineageTag: 5c49416a-33b6-4f2e-bf7e-fba6898d9db4
 		summarizeBy: none
 		sourceColumn: data_updated_on
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	/// True for years with prices, incomes and mortgage rates. The year filter lists only these.
+	column has_complete_data =
+			VAR latest = MAXX ( FILTER ( Affordability, Affordability[is_headline_year] ), Affordability[year] )
+			RETURN
+			    Affordability[year] <= latest
+		dataType: boolean
+		isHidden
+		lineageTag: 15886eb1-27a4-490d-8482-3d91d59dc4bc
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
 
 	partition Affordability = m
 		mode: import
@@ -374,3 +418,4 @@ table Affordability
 					})
 				in
 					Typed
+

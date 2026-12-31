@@ -2,11 +2,11 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.16.0/schema.json",
   "name": "building_filter",
   "position": {
-    "x": 866,
-    "y": 12,
+    "x": 904,
+    "y": 8,
     "z": 4000,
-    "height": 60,
-    "width": 190,
+    "height": 62,
+    "width": 176,
     "tabOrder": 4000
   },
   "visual": {
@@ -28,8 +28,8 @@
               },
               "queryRef": "Affordability.building_type",
               "nativeQueryRef": "building_type",
-              "displayName": "Building type",
-              "active": true
+              "active": true,
+              "displayName": "Building type"
             }
           ]
         }
@@ -105,6 +105,11 @@
               }
             }
           }
+        }
+      ],
+      "general": [
+        {
+          "properties": {}
         }
       ]
     },

@@ -1,11 +1,14 @@
 /// Lets the reader choose a home size. All costs scale with it.
 table 'Home size'
+	lineageTag: 157f3bae-0913-4e74-bd5f-fc296c105454
 
 	column 'Home size'
 		formatString: 0" m²"
+		lineageTag: d876b4cf-7ef8-4132-b0a9-83a42569b47e
 		summarizeBy: none
 		sourceColumn: [Value]
 
 	partition 'Home size' = calculated
 		mode: import
 		source = GENERATESERIES ( 30, 120, 10 )
+

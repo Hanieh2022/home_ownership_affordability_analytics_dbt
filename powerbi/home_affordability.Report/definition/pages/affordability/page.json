@@ -102,11 +102,6 @@
       "type": "NoFilter"
     },
     {
-      "source": "growth_trend",
-      "target": "headline",
-      "type": "NoFilter"
-    },
-    {
       "source": "burden_trend",
       "target": "key_figures",
       "type": "NoFilter"
@@ -132,8 +127,13 @@
       "type": "NoFilter"
     },
     {
-      "source": "burden_trend",
-      "target": "headline",
+      "source": "year_filter",
+      "target": "growth_trend",
+      "type": "NoFilter"
+    },
+    {
+      "source": "year_filter",
+      "target": "burden_trend",
       "type": "NoFilter"
     }
   ]

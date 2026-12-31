@@ -3,10 +3,10 @@
   "name": "area_map",
   "position": {
     "x": 16,
-    "y": 424,
+    "y": 438,
     "z": 10000,
-    "height": 336,
-    "width": 612,
+    "height": 294,
+    "width": 560,
     "tabOrder": 10000
   },
   "visual": {
@@ -28,27 +28,8 @@
               },
               "queryRef": "Affordability.geography_id",
               "nativeQueryRef": "geography_id",
-              "displayName": "Postal code",
-              "active": true
-            }
-          ]
-        },
-        "Value": {
-          "projections": [
-            {
-              "field": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "Affordability"
-                    }
-                  },
-                  "Property": "Price to income"
-                }
-              },
-              "queryRef": "Affordability.Price to income",
-              "nativeQueryRef": "Price to income",
-              "displayName": "Price to income"
+              "active": true,
+              "displayName": "Postal code"
             }
           ]
         },
@@ -83,6 +64,25 @@
               "queryRef": "Affordability.Mortgage burden",
               "nativeQueryRef": "Mortgage burden",
               "displayName": "Mortgage burden"
+            }
+          ]
+        },
+        "Value": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Affordability"
+                    }
+                  },
+                  "Property": "Price to income"
+                }
+              },
+              "queryRef": "Affordability.Price to income",
+              "nativeQueryRef": "Price to income",
+              "displayName": "Price to income"
             }
           ]
         }
@@ -350,8 +350,13 @@
             },
             "text": {
               "expr": {
-                "Literal": {
-                  "Value": "'Darker is less affordable. Gray areas had too few sales.'"
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Affordability"
+                    }
+                  },
+                  "Property": "Map note"
                 }
               }
             },
@@ -407,8 +412,6 @@
           }
         },
         "type": "Categorical",
-        "howCreated": "User",
-        "isHiddenInViewMode": true,
         "filter": {
           "Version": 2,
           "From": [
@@ -447,7 +450,9 @@
               }
             }
           ]
-        }
+        },
+        "howCreated": "User",
+        "isHiddenInViewMode": true
       }
     ]
   }

@@ -3,8 +3,18 @@ model Model
 	defaultPowerBIDataSourceVersion: powerBI_V3
 	discourageImplicitMeasures
 	sourceQueryCulture: en-US
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
 
-	annotation __PBI_TimeIntelligenceEnabled = 0
+annotation __PBI_TimeIntelligenceEnabled = 0
+
+annotation PBI_QueryOrder = ["Affordability","SnowflakeServer","SnowflakeDatabase"]
+
+annotation PBI_ProTooling = ["DevMode"]
 
 ref table Affordability
 ref table 'Home size'
+
+ref cultureInfo en-US
+

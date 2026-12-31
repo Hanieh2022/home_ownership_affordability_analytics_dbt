@@ -3,9 +3,9 @@
   "name": "municipality_comparison",
   "position": {
     "x": 844,
-    "y": 184,
+    "y": 202,
     "z": 9000,
-    "height": 232,
+    "height": 228,
     "width": 420,
     "tabOrder": 9000
   },
@@ -63,7 +63,7 @@
               },
               "queryRef": "Affordability.Price to income",
               "nativeQueryRef": "Price to income",
-              "displayName": "Latest year"
+              "displayName": "Year shown"
             }
           ]
         }
@@ -114,6 +114,13 @@
                   "Value": "9D"
                 }
               }
+            },
+            "innerPadding": {
+              "expr": {
+                "Literal": {
+                  "Value": "15D"
+                }
+              }
             }
           }
         }
@@ -136,6 +143,13 @@
               }
             },
             "gridlineShow": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            },
+            "showAxisTitle": {
               "expr": {
                 "Literal": {
                   "Value": "false"
@@ -207,7 +221,7 @@
             "fontSize": {
               "expr": {
                 "Literal": {
-                  "Value": "9D"
+                  "Value": "8D"
                 }
               }
             }
@@ -355,8 +369,13 @@
             },
             "text": {
               "expr": {
-                "Literal": {
-                  "Value": "'Home price in years of regional household income'"
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Affordability"
+                    }
+                  },
+                  "Property": "Municipality note"
                 }
               }
             },
