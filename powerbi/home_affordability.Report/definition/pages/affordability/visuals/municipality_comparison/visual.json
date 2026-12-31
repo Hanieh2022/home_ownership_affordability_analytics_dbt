@@ -3,7 +3,7 @@
   "name": "municipality_comparison",
   "position": {
     "x": 844,
-    "y": 220,
+    "y": 202,
     "z": 9000,
     "height": 228,
     "width": 420,
@@ -63,7 +63,7 @@
               },
               "queryRef": "Affordability.Price to income",
               "nativeQueryRef": "Price to income",
-              "displayName": "Latest year"
+              "displayName": "Year shown"
             }
           ]
         }
@@ -369,8 +369,13 @@
             },
             "text": {
               "expr": {
-                "Literal": {
-                  "Value": "'Home price in years of regional household income'"
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Affordability"
+                    }
+                  },
+                  "Property": "Municipality note"
                 }
               }
             },

@@ -125,6 +125,16 @@
       "source": "burden_trend",
       "target": "growth_trend",
       "type": "NoFilter"
+    },
+    {
+      "source": "year_filter",
+      "target": "growth_trend",
+      "type": "NoFilter"
+    },
+    {
+      "source": "year_filter",
+      "target": "burden_trend",
+      "type": "NoFilter"
     }
   ]
 }

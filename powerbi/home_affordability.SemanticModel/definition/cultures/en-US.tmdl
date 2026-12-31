@@ -287,27 +287,6 @@ cultureInfo en-US
 			        }
 			      ]
 			    },
-			    "affordability.affordable_areas": {
-			      "Definition": {
-			        "Binding": {
-			          "ConceptualEntity": "Affordability",
-			          "ConceptualProperty": "Affordable areas"
-			        }
-			      },
-			      "State": "Generated",
-			      "Terms": [
-			        {
-			          "Areas at or below 5× income": {
-			            "State": "Suggested",
-			            "Source": {
-			              "Type": "External",
-			              "Agent": "PowerBI.VisualColumnRename"
-			            },
-			            "Weight": 0.9
-			          }
-			        }
-			      ]
-			    },
 			    "affordability.price_to_income_in_2015": {
 			      "Definition": {
 			        "Binding": {
