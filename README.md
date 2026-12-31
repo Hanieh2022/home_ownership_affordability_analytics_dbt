@@ -17,7 +17,7 @@ then had Claude go through the whole project with me: improving the metric defin
 and dashboard design, moving it to Snowflake, and adding an automated, scheduled data refresh. I
 checked the data quality and validated the calculated numbers manually myself.
 
-![Power BI dashboard: price to income, mortgage burden and home prices in the Helsinki metropolitan area](images/dashboard.png)
+![Power BI dashboard: price to income, mortgage burden, home prices and median income in the Helsinki metropolitan area](images/dashboard.png)
 
 Data: Statistics Finland (prices, incomes and 2026 postal code areas limited to the four
 municipalities, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)) and the European Central
@@ -30,6 +30,7 @@ Bank (mortgage rates).
 | **Price to income** | Price of a 60 m² home ÷ the region's median yearly household income |
 | **Mortgage burden** | Monthly loan payment ÷ the region's median monthly household income |
 | **Home price** | Average price per m² × home size |
+| **Median household income** | The region's yearly median, used in both affordability measures |
 | **Price growth** | Change since 2015, comparing only areas and building types sold in both years |
 | **Income growth** | Change in median household income since 2015 |
 
